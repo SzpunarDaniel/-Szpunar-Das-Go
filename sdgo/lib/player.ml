@@ -1,4 +1,4 @@
 module Player = struct
-  type player = N | B
+  type t = B * Score of int | W * Score of int
   (*Score*)
 end

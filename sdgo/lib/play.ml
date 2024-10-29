@@ -1,5 +1,5 @@
 module Play = struct
-  type coord = (int*int)
-  
+  type t = Place of (int*int) | Pass | Resign
 
+  let isDead (board : State.game_state) (coord : int * int) : bool = true (* à implémenter *)
 end
