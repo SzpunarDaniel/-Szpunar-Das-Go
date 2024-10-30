@@ -1,4 +1,7 @@
-module Player = struct
-  type t = B * Score of int | W * Score of int
-  (*Score*)
+module Player = 
+struct
+  type color = B|W
+  type score = Score of int
+  type eaten = Eaten of int
+  type t = {c:color;s:score;m:eaten}
 end
