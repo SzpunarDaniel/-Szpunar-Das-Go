@@ -12,8 +12,8 @@ struct
     match play with 
     |Pass -> Next(jeu,p2,p1)
     |Resign -> Endgame(Some(p2))
-    |Place (x,y) -> if Play.isAvailable player gamestate (x,y) then Next gamestate (* A modifier, gamestate doit contenir le nouvel état du jeu après l'action du jouer p1 *)
-      else Error Error.IllegalMove;; (* Erreurs à ajouter *)
+    |Place (x,y) -> if Play.isAvailable player gamestate (x,y) then Next (State.nextGameState gamestate (x,y)) (* Renvoie le nouvel etat de game_state suite a l'action du joueur actuel *)
+      else Error (Error.wrongMove gamestate (x,y)) (* Renvoie la correcte erreur en fonction du placement du pion *)
 
   let view (gamestate : State.game_state) (player : Player.t) : View.game_view = 
     let (jeu,_,_) = gamestate in (*Extrait le tableau de jeu de gamestate*)
@@ -21,7 +21,7 @@ struct
     let res = Array.make n (Array.make n '*') in (*Crée un nouvel array à renvoyer*)
     for i = 0 to n do
       for j = 0 to n do
-        match (jeu.(i)).(j) with
+        match jeu.(i).(j) with
         |None -> 
             if (not (Play.isAvailable player gamestate (i,j))) then Array.set res.(i) j 'X'  (*Met des 'X' là où le joueur ne peut pas jouer*)
             else Array.set res.(i) j '*' (*Sinon on fait rien*)
