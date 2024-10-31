@@ -1,0 +1,34 @@
+image: ocaml/opam:ubuntu-20.04-ocaml-4.13
+
+stages:          # List of stages for jobs, and their order of execution
+  - init
+  - build
+  - test
+
+
+init-job:
+    stage : init
+    script : 
+        - opam init -a --disable-sandboxing
+        - eval $(opam env)
+        - opam install dune
+        - echo "successful initialisation"
+
+build-job:    
+  stage: build
+  script:
+    - eval $(opam env)
+    - opam install dune
+    - cd sdgo
+    - dune build
+    - echo "successful compilation"
+
+test-job:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  script:
+    - eval $(opam env)
+    - opam install dune
+    - cd sdgo
+    - echo "Running all dune test ..."
+    - dune test
+    - echo "tests passed"
