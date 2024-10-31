@@ -7,12 +7,12 @@ stages:          # List of stages for jobs, and their order of execution
 
 
 init-job:
-    stage : init
-    script : 
-        - opam init -a --disable-sandboxing
-        - eval $(opam env)
-        - opam install dune
-        - echo "successful initialisation"
+  stage : init
+  script : 
+    - opam init -a --disable-sandboxing
+    - eval $(opam env)
+    - opam install dune
+    - echo "successful initialisation"
 
 build-job:    
   stage: build
