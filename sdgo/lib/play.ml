@@ -32,7 +32,7 @@ module Play = struct
 
   (*Vérifie si un pion du joueur qui joue est placable sur la case 'coord' sur le tableau de jeu de 'gamestate'*)
   let isAvailable gamestate (coord : int * int) : bool =
-    let (jeu,p1,p2) = gamestate in
+    let (_,jeu,p1,p2) = gamestate in
     (
       let n = Array.length jeu in if (fst coord) < 0 || (fst coord) > n-1 || (snd coord) < 0 || (snd coord) > n-1 then false (* si la case actuelle est hors des limites alors elle n'est pas disponible *)
       else

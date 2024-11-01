@@ -3,10 +3,10 @@ open Play
 
 module State = 
 struct
-  type game_state = ((Player.color option) Array.t Array.t) * Player.t * Player.t
+  type game_state = ((Player.color option) Array.t Array.t) * ((Player.color option) Array.t Array.t) * Player.t * Player.t
 
   (* init n p1 p2 initialise un game_state contenant les informations du tableau de jeu (de taille n*n), et des deux joueurs. *)
-  let init (n : int) (player1 : Player.t) (player2 : Player.t) : game_state = (Array.make n (Array.make n None), player1, player2)
+  let init (n : int) (player1 : Player.t) (player2 : Player.t) : game_state = (Array.make n (Array.make n None), Array.make n (Array.make n None), player1, player2)
 
   let rec killInBoard (board : (Player.color option) Array.t Array.t) (liste : (int*int) list) : ((Player.color option) Array.t Array.t) =
     match liste with
@@ -16,7 +16,7 @@ struct
   (* updateBoard gamestate (x,y) renvoie le board mis a jour en fonction du placement d'un pion du joueur qui joue.
      Si le pion place ferme une zone, supprime tous les pions morts adverses, et implémente le nombre de pion mangés au joueur *)
   let updateBoard (gamestate : game_state) ((x,y) : int*int) : (Player.color option) Array.t Array.t =
-    let (board,p1,p2) = gamestate in (
+    let (_,board,p1,p2) = gamestate in (
       board.(x).(y) <- Some p1.c; (* place aux coordonnées x y la couleur du joueur *)
       let g = (Play.isDead board ((x),((y)-1)) p2 []) (*g=case à sa gauche*)
       and d = (Play.isDead board ((x),(y)+1) p2 []) (*d=case à sa droite*)
@@ -40,8 +40,14 @@ struct
   (* nextGameState game_state (x,y) renvoie le nouvel état de game_state après le placement d'un pion du premier joueur de game_state.
      inverse ensuite les joueurs dans le nouveau game_state puisque c'est au tour du joueur 2 (qui deviendra donc le joueur 1 et ainsi de suite) *)
   let nextGameState (gamestate : game_state) (x,y : int*int) : game_state =
-    let (_,p1,p2) = gamestate in
-      (updateBoard gamestate (x,y), p2, p1)
+    let (_,board,p1,p2) = gamestate in
+      (board, updateBoard gamestate (x,y), p2, p1)
+
+  (* koRule envoie un booleen, vrai si la regle du ko est respectee et faux sinon. 
+     La regle du ko ne permet pas au joueur de faire un mouvement qui remet le jeu a son etat precedent. *)
+  let koRule (gamestate : game_state) ((x,y) : int*int) : bool =
+    let (oldBoard,_,_,_) = gamestate in
+      oldBoard <> updateBoard gamestate (x,y)
 
   (* let countscore (gamestate : game_state) (player : Player.t) : int = 0 (* A implémenter *) *)
 end

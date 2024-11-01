@@ -1,7 +1,7 @@
 
 module View = 
 struct
-  type game_view = char array array;;
+  type game_view = char array array
 end
 
 (*

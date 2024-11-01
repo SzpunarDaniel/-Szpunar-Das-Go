@@ -8,15 +8,15 @@ open View
 module Utilities =
 struct
   let act (*(player : Player.t)*) (play : Play.t) (gamestate : State.game_state) : Outcome.t =
-    let (jeu,p1,p2) = gamestate in 
+    let (oldBoard,jeu,p1,p2) = gamestate in 
     match play with 
-    |Pass -> Next(jeu,p2,p1)
+    |Pass -> Next(oldBoard,jeu,p2,p1)
     |Resign -> Endgame(Some(p2))
-    |Place (x,y) -> if Play.isAvailable gamestate (x,y) then Next (State.nextGameState gamestate (x,y)) (* Renvoie le nouvel etat de game_state suite a l'action du joueur actuel *)
+    |Place (x,y) -> if (Play.isAvailable gamestate (x,y)) && (State.koRule gamestate (x,y)) then Next (State.nextGameState gamestate (x,y)) (* Renvoie le nouvel etat de game_state suite a l'action du joueur actuel *)
       else Error (Error.wrongMove gamestate (x,y)) (* Renvoie la correcte erreur en fonction du placement du pion *)
 
   let view (gamestate : State.game_state) (*(player : Player.t)*) : View.game_view = 
-    let (jeu,_,_) = gamestate in (*Extrait le tableau de jeu de gamestate*)
+    let (_,jeu,_,_) = gamestate in (*Extrait le tableau de jeu de gamestate*)
     let n = (Array.length jeu) in (*Prend la taille tu tableau de jeu*)
     let res = Array.make n (Array.make n '*') in (*Crée un nouvel array à renvoyer*)
     for i = 0 to n do
