@@ -1,4 +1,3 @@
-open State
 open Player
 
 module Play = struct
@@ -11,13 +10,12 @@ module Play = struct
     |h::_ -> h::(simplify (List.filter (fun a -> a!=h) liste));; (*Appelle simplifie avec la liste destituée des doublons du premier élément*)
 
   (*Verifie si une zone est mangée à partir d'une case et renvoie la liste des éléments mangés et un booleen vérifiant si la zone a été mangée ou non*)
-  let rec isDead (board : State.game_state) (coord : int * int) (player : Player.t) (liste : (int*int) list): (((int*int) list)*bool) = 
-    let (jeu,_,_) = board in (*jeu = plateau de jeu*)
+  let rec isDead (board : (Player.color option) Array.t Array.t) (coord : int * int) (player : Player.t) (liste : (int*int) list): (((int*int) list)*bool) = 
     (
-      if (List.mem coord liste || (let n=(Array.length jeu) in ((fst coord)>n-1 || (fst coord)<0 || (snd coord)>n-1 || (snd coord)<0))) then ([],true) (*case déjà parcourue ou hors zone de jeu*)
+      if (List.mem coord liste || (let n=(Array.length board) in ((fst coord)>n-1 || (fst coord)<0 || (snd coord)>n-1 || (snd coord)<0))) then ([],true) (*case déjà parcourue ou hors zone de jeu*)
       else 
       (
-        match (jeu.(fst coord)).(snd coord) with
+        match (board.(fst coord)).(snd coord) with
         |None -> ([],false) (*Pas de pion alors la zone n'est pas fermée*)
         |Some c when c = player.c -> 
           (
@@ -32,21 +30,34 @@ module Play = struct
       )
     )
 
-  (*Vérifie si un pion du joueur 'player' est placable sur la case 'coord' sur le tableau de jeu 'board'*)
-  let isAvailable (player : Player.t) (board : State.game_state) (coord : int * int) : bool =
-    let (jeu,_,_) = board in
+  (*Vérifie si un pion du joueur qui joue est placable sur la case 'coord' sur le tableau de jeu de 'gamestate'*)
+  let isAvailable gamestate (coord : int * int) : bool =
+    let (jeu,p1,p2) = gamestate in
     (
       let n = Array.length jeu in if (fst coord) < 0 || (fst coord) > n-1 || (snd coord) < 0 || (snd coord) > n-1 then false (* si la case actuelle est hors des limites alors elle n'est pas disponible *)
       else
         jeu.(fst coord).(snd coord) = None &&  (*La case est vide*)
-        not (
-          let liste = [coord] in 
+        (
           (
-            let g = (isDead board ((fst coord),(snd coord)-1) player liste) 
-            and d = (isDead board ((fst coord),(snd coord)+1) player liste) (*Vérifie si placer un pion ici le tuerait*)
-            and h = (isDead board ((fst coord)-1,(snd coord)) player liste) 
-            and b = (isDead board ((fst coord)+1,(snd coord)) player liste) 
-            in ((snd b) && (snd h) && (snd d) && (snd g)) (*Et vérifier si on peut manger et cas où c'est hors limite*)
+            not ( (*Vérifie si placer un pion ici le tuerait*)
+              let liste = [coord] in 
+              (
+                let g = (isDead jeu ((fst coord),(snd coord)-1) p1 liste) 
+                and d = (isDead jeu ((fst coord),(snd coord)+1) p1 liste) 
+                and h = (isDead jeu ((fst coord)-1,(snd coord)) p1 liste) 
+                and b = (isDead jeu ((fst coord)+1,(snd coord)) p1 liste) 
+                in ((snd b) && (snd h) && (snd d) && (snd g)) (*Et vérifier si on peut manger et cas où c'est hors limite*)
+              )
+            )
+          ) || (
+            let liste = [coord] in (*Vérifie si placer un pion ici tuerait un pion adverse*)
+            (
+              let g = (isDead jeu ((fst coord),(snd coord)-1) p2 liste) 
+              and d = (isDead jeu ((fst coord),(snd coord)+1) p2 liste) 
+              and h = (isDead jeu ((fst coord)-1,(snd coord)) p2 liste) 
+              and b = (isDead jeu ((fst coord)+1,(snd coord)) p2 liste) 
+              in ((snd b) || (snd h) || (snd d) || (snd g))
+            )
           )
         )
     )
