@@ -8,7 +8,16 @@ struct
 
   (* init n initialise un game_state contenant les informations du tableau de jeu (de taille n*n), et des deux joueurs. *)
   let init (n : int) : game_state = 
-    (Array.make_matrix n n None, Array.make_matrix n n None, {c=Player.B;score=0.}, {c=Player.W;score=6.5})
+    (Array.make_matrix n n None, Array.make_matrix n n None, {c=Player.B;score=0.}, {c=Player.W;score=7.5})
+
+  (* matrixDeepCopy matrix renvoie une copie profonde d'une matrice *)
+  let matrixDeepCopy (matrix : 'a Array.t Array.t) =
+    let n = Array.length matrix in
+      Array.init n (fun x -> Array.init n (fun y -> matrix.(x).(y)))
+
+  (* deepCopyGamestate gamestate renvoie une copie profonde de gamestate *)
+  let deepCopyGamestate gamestate =
+    let (oldBoard,board,p1,p2) = gamestate in (matrixDeepCopy oldBoard, matrixDeepCopy board, Player.deepCopy p1, Player.deepCopy p2)
 
   let rec killInBoard (board : game_board) (liste : (int*int) list) : game_board =
     match liste with
@@ -42,13 +51,13 @@ struct
      inverse ensuite les joueurs dans le nouveau game_state puisque c'est au tour du joueur 2 (qui deviendra donc le joueur 1 et ainsi de suite) *)
   let nextGameState (gamestate : game_state) (x,y : int*int) : game_state =
     let (_,board,p1,p2) = gamestate in
-      (board, updateBoard gamestate (x,y), p2, p1)
+      (matrixDeepCopy board, updateBoard gamestate (x,y), p2, p1)
+
 
   (* koRule gamestate (x,y) renvoie un booleen, vrai si la regle du ko est respectee et faux sinon. 
      La regle du ko ne permet pas au joueur de faire un mouvement qui remet le jeu a son etat precedent. *)
   let koRule (gamestate : game_state) ((x,y) : int*int) : bool =
     let (oldBoard,_,_,_) = gamestate in
-      oldBoard <> updateBoard gamestate (x,y)
+      oldBoard <> (updateBoard (deepCopyGamestate gamestate) (x,y))
 
-  (* let countscore (gamestate : game_state) (player : Player.t) : int = 0 (* A implémenter *) *)
 end

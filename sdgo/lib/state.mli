@@ -8,6 +8,7 @@ sig
   val updateBoard : game_state -> (int*int) -> game_board
   val nextGameState : game_state -> (int*int) -> game_state
   val killInBoard : game_board -> (int*int) list -> game_board
+  val matrixDeepCopy : 'a Array.t Array.t -> 'a Array.t Array.t
+  val deepCopyGamestate : game_state -> game_state
   val koRule : game_state -> (int*int) -> bool
-  (* val countscore : game_state -> Player.t -> int *)
 end
