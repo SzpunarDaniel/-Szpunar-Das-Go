@@ -31,8 +31,7 @@ struct
       for j = 0 to n-1 do
         match jeu.(i).(j) with
         |None -> 
-            if (not (Play.isAvailable gamestate (i,j))) then Array.set res.(i) j 'X'  (*Met des 'X' là où le joueur ne peut pas jouer*)
-            else Array.set res.(i) j '*' (*Sinon on fait rien*)
+            if (not (Play.isAvailable gamestate (i,j)) || not(State.koRule gamestate (i,j))) then Array.set res.(i) j 'X'  (*Met des 'X' là où le joueur ne peut pas jouer*)
 
         |Some Player.W -> Array.set res.(i) j 'W' (*Met des 'W' là où des pions blancs sont placés*)
         |Some Player.B -> Array.set res.(i) j 'B' (*Met des 'B' là où des pions noirs sont placés*)
