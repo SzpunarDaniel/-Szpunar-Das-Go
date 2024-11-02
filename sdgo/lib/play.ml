@@ -21,13 +21,13 @@ module Play = struct
           (
             let list = coord::liste in 
               let g = (isDead board ((fst coord),((snd coord)-1)) player list) in (*Vérifie si les cases autour sont mortelles (g=case à sa gauche)*)
-                if not (snd g) || not(List.mem ((fst coord),(snd coord)+1) (fst g)) then
+                if (snd g) && not(List.mem ((fst coord),(snd coord)+1) (fst g)) then
                   (
                     let d = (isDead board ((fst coord),(snd coord)+1) player list) in (*d=case à sa droite*)
-                      if not(snd d) || (not(List.mem ((fst coord)-1,(snd coord)) (fst g)) && not(List.mem ((fst coord)-1,(snd coord)) (fst d))) then
+                      if (snd d) && not(List.mem ((fst coord)-1,(snd coord)) (fst g)) && not(List.mem ((fst coord)-1,(snd coord)) (fst d)) then
                         (
                           let h = (isDead board ((fst coord)-1,(snd coord)) player list) in (*h= case au dessus*)
-                            if not(snd h) || (not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst d)) && not(List.mem ((fst coord)+1,(snd coord)) (fst h))) then
+                            if (snd h) && not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst d)) && not(List.mem ((fst coord)+1,(snd coord)) (fst h)) then
                               (
                                 let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
                                   in ((simplify (List.concat [[coord];(fst b);(fst h);(fst d);(fst g)])), (snd b) && (snd h) && (snd d) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
@@ -36,24 +36,24 @@ module Play = struct
                               ) else ((simplify (List.concat [[coord];(fst h);(fst d);(fst g)])), (snd h) && (snd d) && (snd g))
 
 
-                        ) else if not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst d)) then
+                        ) else if (snd d) && not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst d)) then
                           (
                             let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
                               in ((simplify (List.concat [[coord];(fst b);(fst d);(fst g)])), (snd b) && (snd d) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
                           ) else ((simplify (List.concat [[coord];(fst d);(fst g)])), (snd d) && (snd g))
 
 
-                  ) else if not(List.mem ((fst coord)-1,(snd coord)) (fst g)) then
+                  ) else if (snd g) && not(List.mem ((fst coord)-1,(snd coord)) (fst g)) then
                     (
                       let h = (isDead board ((fst coord)-1,(snd coord)) player list) in (*h= case au dessus*)
-                        if not(snd h) || (not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst h))) then
+                        if (snd h) && (not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst h))) then
                           (
                             let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
                               in ((simplify (List.concat [[coord];(fst b);(fst h);(fst g)])), (snd b) && (snd h) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
                           ) else ((simplify (List.concat [[coord];(fst h);(fst g)])), (snd h) && (snd g))
 
                     ) 
-                    else if not(List.mem ((fst coord)+1,(snd coord)) (fst g)) then
+                    else if (snd g) && not(List.mem ((fst coord)+1,(snd coord)) (fst g)) then
                     (
                       let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
                         in ((simplify (List.concat [[coord];(fst b);(fst g)])), (snd b) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)

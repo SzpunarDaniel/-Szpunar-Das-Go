@@ -3,8 +3,8 @@ open Player
 
 (* A SUPPRIMER LES OPEN, UNIQUEMENT POUR DEBUG *)
 open Utilities
-(* open Play
-open Error *)
+open Play
+open Error
 
 module Endgame =
 struct
@@ -52,9 +52,9 @@ struct
         g.(10).(10) <- None;
 
         Utilities.display(Utilities.view gamestate);
-        (* match (Utilities.act (Play.Place(10,10)) gamestate) with
+        match (Utilities.act (Play.Place(10,10)) gamestate) with
         |Next a -> Utilities.display (Utilities.view a);
         |Error e -> (match e with |Error.OutOfBounds -> print_string "OOB"; |Error.IllegalMove -> print_string "IM"; |_ -> print_string "ID";)
-        |Endgame _ -> print_string "vainqueur ?"; *)
+        |Endgame _ -> print_string "vainqueur ?";
 
 end 

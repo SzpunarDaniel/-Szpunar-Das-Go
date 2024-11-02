@@ -31,7 +31,7 @@ struct
       for j = 0 to n-1 do
         match jeu.(i).(j) with
         |None -> 
-            if (not (Play.isAvailable gamestate (i,j)) || not(State.koRule gamestate (i,j))) then Array.set res.(i) j 'X'  (*Met des 'X' là où le joueur ne peut pas jouer*)
+            if not(Play.isAvailable gamestate (i,j)) then Array.set res.(i) j 'X'  (*Met des 'X' là où le joueur ne peut pas jouer*)
 
         |Some Player.W -> Array.set res.(i) j 'W' (*Met des 'W' là où des pions blancs sont placés*)
         |Some Player.B -> Array.set res.(i) j 'B' (*Met des 'B' là où des pions noirs sont placés*)
@@ -42,17 +42,22 @@ struct
   let display (gameview : View.game_view) : unit = 
     print_endline "----------------------------------------------------------------------------------------"; (*Séparation / Nouveau tour*)
     let n = (Array.length gameview) in
-    print_string "  "; (*Espace pour la lisibilité*)
+    print_string "   "; (*Espace pour la lisibilité*)
     for i = 0 to n-1 do
       print_char (Char.chr (65+i)); (*Affiche les colonnes avec des lettres selon le code ASCII*)
       print_char ' '
     done;
     print_newline ();
     for i = 0 to n-1 do (*Affiche le tableau avec le numéro de la ligne à chaque début de ligne*)
+      if (i<9) then print_char ' ';
       print_int (i+1);
       for j = 0 to n-1 do 
         print_char ' ';
-        print_char (gameview.(i)).(j);
+        match (gameview.(i)).(j) with
+        |'*' -> print_char '+';
+        |'W' -> print_string "◉";
+        |'B' -> print_string "◎";
+        |_ -> print_char 'X';
       done;
       print_newline ()
     done
