@@ -3,19 +3,21 @@ open Play
 
 module State = 
 struct
-  type game_state = ((Player.color option) Array.t Array.t) * ((Player.color option) Array.t Array.t) * Player.t * Player.t
+  type game_board = ((Player.color option) Array.t Array.t)
+  type game_state = game_board * game_board * Player.t * Player.t
 
-  (* init n p1 p2 initialise un game_state contenant les informations du tableau de jeu (de taille n*n), et des deux joueurs. *)
-  let init (n : int) (player1 : Player.t) (player2 : Player.t) : game_state = (Array.make n (Array.make n None), Array.make n (Array.make n None), player1, player2)
+  (* init n initialise un game_state contenant les informations du tableau de jeu (de taille n*n), et des deux joueurs. *)
+  let init (n : int) : game_state = 
+    (Array.make_matrix n n None, Array.make_matrix n n None, {c=Player.B;score=0.}, {c=Player.W;score=6.5})
 
-  let rec killInBoard (board : (Player.color option) Array.t Array.t) (liste : (int*int) list) : ((Player.color option) Array.t Array.t) =
+  let rec killInBoard (board : game_board) (liste : (int*int) list) : game_board =
     match liste with
     |[] -> board
     |h::t -> board.(fst h).(snd h) <- None; (killInBoard board t)
 
   (* updateBoard gamestate (x,y) renvoie le board mis a jour en fonction du placement d'un pion du joueur qui joue.
      Si le pion place ferme une zone, supprime tous les pions morts adverses, et implémente le nombre de pion mangés au joueur *)
-  let updateBoard (gamestate : game_state) ((x,y) : int*int) : (Player.color option) Array.t Array.t =
+  let updateBoard (gamestate : game_state) ((x,y) : int*int) : game_board =
     let (_,board,p1,p2) = gamestate in (
       board.(x).(y) <- Some p1.c; (* place aux coordonnées x y la couleur du joueur *)
       let g = (Play.isDead board ((x),((y)-1)) p2 []) (*g=case à sa gauche*)
@@ -29,7 +31,6 @@ struct
           if (snd h) then liste:=(List.concat [!liste;(fst h)]);
           if (snd b) then liste:=(List.concat [!liste;(fst b)]);
           let listeunique = (Play.simplify !liste) in (
-            p1.eaten <- p1.eaten + (List.length listeunique);
             (killInBoard board listeunique) (* renvoie board destitué des pions morts de listeunique *)
           )
         )
@@ -43,7 +44,7 @@ struct
     let (_,board,p1,p2) = gamestate in
       (board, updateBoard gamestate (x,y), p2, p1)
 
-  (* koRule envoie un booleen, vrai si la regle du ko est respectee et faux sinon. 
+  (* koRule gamestate (x,y) renvoie un booleen, vrai si la regle du ko est respectee et faux sinon. 
      La regle du ko ne permet pas au joueur de faire un mouvement qui remet le jeu a son etat precedent. *)
   let koRule (gamestate : game_state) ((x,y) : int*int) : bool =
     let (oldBoard,_,_,_) = gamestate in
