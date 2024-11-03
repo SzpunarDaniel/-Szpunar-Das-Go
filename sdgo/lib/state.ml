@@ -1,14 +1,26 @@
-open Player
 open Play
+open Player
 
 module State = 
 struct
   type game_board = ((Player.color option) Array.t Array.t)
   type game_state = game_board * game_board * Player.t * Player.t
 
-  (* init n initialise un game_state contenant les informations du tableau de jeu (de taille n*n), et des deux joueurs. *)
-  let init (n : int) : game_state = 
-    (Array.make_matrix n n None, Array.make_matrix n n None, {c=Player.B;score=0.}, {c=Player.W;score=7.5})
+  let rec askValue () = 
+    try 
+    (
+      let n = (int_of_string (read_line ())) in 
+        print_char '\n';
+        if n <> 9 && n <> 13 && n <> 19 then (print_string "Valeur erronée, entrez une valeur entre 9, 13 et 19 : ";askValue ()) else n
+    )
+    with
+    |_ -> print_string "Erreur d'entrée, entrez une valeur entre 9, 13 et 19 : "; askValue ()
+
+  (* init initialise un game_state contenant les informations du tableau de jeu (de taille n*n, avec n demandé au joueur), et des deux joueurs. *)
+  let init : game_state = 
+    print_string "Choississez la taille du plateau : 9x9, 13x13 ou 19x19 (entrez seulement 9, 13 ou 19) : ";
+    let n = askValue () in
+      (Array.make_matrix n n None, Array.make_matrix n n None, {c=Player.B;score=0.}, {c=Player.W;score=7.5})
 
   (* matrixDeepCopy matrix renvoie une copie profonde d'une matrice *)
   let matrixDeepCopy (matrix : 'a Array.t Array.t) =

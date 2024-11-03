@@ -4,7 +4,8 @@ module State :
 sig
   type game_board = (Player.color option) Array.t Array.t
   type game_state = game_board * game_board * Player.t * Player.t
-  val init : int -> game_state
+  val askValue : unit -> int
+  val init : game_state
   val updateBoard : game_state -> (int*int) -> game_board
   val nextGameState : game_state -> (int*int) -> game_state
   val killInBoard : game_board -> (int*int) list -> game_board
