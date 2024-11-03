@@ -2,7 +2,7 @@ open State
 
 module Error = 
 struct
-  type t = IllegalMove|OutOfBounds|IllegalDimension
+  type t = IllegalMove|OutOfBounds
 
   (** wrongMove game_state (x,y) renvoie une erreur en fonction de la position (x,y) dans le tableau de jeu.
   Les erreurs possibles sont : OutOfBounds (la position est hors du tableau) ou IllegalMove (la position n'est pas disponible) *)

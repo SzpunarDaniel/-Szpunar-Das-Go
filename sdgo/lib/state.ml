@@ -1,3 +1,4 @@
+open Input_receiver
 open Play
 open Player
 
@@ -6,20 +7,10 @@ struct
   type game_board = ((Player.color option) Array.t Array.t)
   type game_state = game_board * game_board * Player.t * Player.t
 
-  let rec askValue () = 
-    try 
-    (
-      let n = (int_of_string (read_line ())) in 
-        print_char '\n';
-        if n <> 9 && n <> 13 && n <> 19 then (print_string "Valeur erronée, entrez une valeur entre 9, 13 et 19 : ";askValue ()) else n
-    )
-    with
-    |_ -> print_string "Erreur d'entrée, entrez une valeur entre 9, 13 et 19 : "; askValue ()
-
   (* init initialise un game_state contenant les informations du tableau de jeu (de taille n*n, avec n demandé au joueur), et des deux joueurs. *)
   let init : game_state = 
     print_string "Choississez la taille du plateau : 9x9, 13x13 ou 19x19 (entrez seulement 9, 13 ou 19) : ";
-    let n = askValue () in
+    let n = Input_receiver.askBoardSize () in
       (Array.make_matrix n n None, Array.make_matrix n n None, {c=Player.B;score=0.}, {c=Player.W;score=7.5})
 
   (* matrixDeepCopy matrix renvoie une copie profonde d'une matrice *)
@@ -64,6 +55,19 @@ struct
   let nextGameState (gamestate : game_state) (x,y : int*int) : game_state =
     let (_,board,p1,p2) = gamestate in
       (matrixDeepCopy board, updateBoard gamestate (x,y), p2, p1)
+
+
+  (* placeHandicaps gamestate n permet de placer n+1 pierres noires sur le tableau en guise de handicap *)
+  let rec placeHandicaps gamestate n : game_state = 
+    print_int n; print_string " : "; (* prints "n : " to show the nth stone to be placed *)
+    try 
+      let (_,board,p1,p2) = gamestate in
+        let coord = Input_receiver.askCoordinates (Array.length board) in
+          let b = updateBoard gamestate coord in if n = 0 then (matrixDeepCopy b, b, p1, p2) else placeHandicaps (matrixDeepCopy b, b, p1, p2) (n-1)
+    with
+    |Failure a -> print_string a; placeHandicaps gamestate n
+    |_ -> print_string "Erreur, veuillez entrer de nouveau vos coordonnées.\n"; placeHandicaps gamestate n
+    
 
 
   (* koRule gamestate (x,y) renvoie un booleen, vrai si la regle du ko est respectee et faux sinon. 
