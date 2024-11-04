@@ -1,98 +1,31 @@
-open Player
+open State
+open Outcome
+open Endgame
+open Error
+open Input_receiver
 
 module Play = struct
   type t = Place of (int*int) | Pass | Resign
 
-  (*Enlève les doublons d'une liste*)
-  let rec simplify liste = 
-    match liste with
-    |[] -> []
-    |h::d -> h::(simplify (List.filter (fun a -> a<>h) d)) (*Appelle simplifie avec la liste destituée des doublons du premier élément*)
+    (* act play gamestate permet de jouer un tour et renvoie son dénouement Outcome*)
+  let act (play : t) (gamestate : State.game_state) : Outcome.t =
+    let (oldBoard,board,p1,p2) = gamestate in 
+      match play with 
+      (*Le joueur p1 a passé son tour*)
+      |Pass -> if oldBoard = board then let newgamestate = (State.matrixDeepCopy board,board,p2,p1) in (*Si on passe deux fois de suite (Donc on passe alors que le goban est le même que celui d'avant)*)
+                  Endgame.deadStones newgamestate (State.deepCopyGamestate newgamestate) (*On passe à la phase des pierres mortes*) 
+                else Outcome.Next(State.matrixDeepCopy board,board,p2,p1) (*Si c'est la première fois qu'on passe d'affilé alors c'est au tour du prochain joueur*)
+      |Resign -> let (_,_,_,p2) = Endgame.updateScore gamestate in Outcome.Endgame(p2) (*Si on abandonne alors l'autre joueur a gagné après avoir calculé son score*)
+      |Place (x,y) -> if (State.isAvailable gamestate (x,y)) && (State.koRule gamestate (x,y)) then Outcome.Next (State.nextGameState gamestate (x,y)) (* Renvoie le nouvel etat de game_state suite a l'action du joueur actuel si c'est un placement correct *)
+        else Outcome.Error (Error.wrongMove gamestate (x,y)) (* Renvoie la correcte erreur en fonction du placement de la pierre *)
 
-  (*Verifie si une zone est mangée à partir d'une case et renvoie la liste des éléments mangés et un booleen vérifiant si la zone a été mangée ou non*)
-  let rec isDead (board : (Player.color option) Array.t Array.t) (coord : int * int) (player : Player.t) (liste : (int*int) List.t): (((int*int) List.t)*bool) = 
-    (
-      if (List.mem coord liste || (let n=(Array.length board) in ((fst coord)>n-1 || (fst coord)<0 || (snd coord)>n-1 || (snd coord)<0))) then ([],true) (*case déjà parcourue ou hors zone de jeu*)
-      else 
-      (
-        match (board.(fst coord)).(snd coord) with
-        |None -> ([],false) (*Pas de pion alors la zone n'est pas fermée*)
-        |Some c when c = player.c -> 
-          (
-            let list = coord::liste in 
-              let g = (isDead board ((fst coord),((snd coord)-1)) player list) in (*Vérifie si les cases autour sont mortelles (g=case à sa gauche)*)
-                if (snd g) && not(List.mem ((fst coord),(snd coord)+1) (fst g)) then
-                  (
-                    let d = (isDead board ((fst coord),(snd coord)+1) player list) in (*d=case à sa droite*)
-                      if (snd d) && not(List.mem ((fst coord)-1,(snd coord)) (fst g)) && not(List.mem ((fst coord)-1,(snd coord)) (fst d)) then
-                        (
-                          let h = (isDead board ((fst coord)-1,(snd coord)) player list) in (*h= case au dessus*)
-                            if (snd h) && not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst d)) && not(List.mem ((fst coord)+1,(snd coord)) (fst h)) then
-                              (
-                                let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
-                                  in ((simplify (List.concat [[coord];(fst b);(fst h);(fst d);(fst g)])), (snd b) && (snd h) && (snd d) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
-                              
-
-                              ) else ((simplify (List.concat [[coord];(fst h);(fst d);(fst g)])), (snd h) && (snd d) && (snd g))
-
-
-                        ) else if (snd d) && not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst d)) then
-                          (
-                            let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
-                              in ((simplify (List.concat [[coord];(fst b);(fst d);(fst g)])), (snd b) && (snd d) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
-                          ) else ((simplify (List.concat [[coord];(fst d);(fst g)])), (snd d) && (snd g))
-
-
-                  ) else if (snd g) && not(List.mem ((fst coord)-1,(snd coord)) (fst g)) then
-                    (
-                      let h = (isDead board ((fst coord)-1,(snd coord)) player list) in (*h= case au dessus*)
-                        if (snd h) && (not(List.mem ((fst coord)+1,(snd coord)) (fst g)) && not(List.mem ((fst coord)+1,(snd coord)) (fst h))) then
-                          (
-                            let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
-                              in ((simplify (List.concat [[coord];(fst b);(fst h);(fst g)])), (snd b) && (snd h) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
-                          ) else ((simplify (List.concat [[coord];(fst h);(fst g)])), (snd h) && (snd g))
-
-                    ) 
-                    else if (snd g) && not(List.mem ((fst coord)+1,(snd coord)) (fst g)) then
-                    (
-                      let b = (isDead board ((fst coord)+1,(snd coord)) player list) (*b= case en dessous*)
-                        in ((simplify (List.concat [[coord];(fst b);(fst g)])), (snd b) && (snd g)) (*Renvoie une liste des coordonnées uniques potentionnellement mangées et vérifie si chaque case autour nuit à sa survie*)
-                    ) else ((simplify (List.concat [[coord];(fst g)])), (snd g))
-          )
-        | _ -> ([],true) (*Pion adverse*)
-      )
-    )
-
-  (*Vérifie si un pion du joueur qui joue est placable sur la case 'coord' sur le tableau de jeu de 'gamestate'*)
-  let isAvailable gamestate (coord : int * int) : bool =
-    let (_,jeu,p1,p2) = gamestate in
-    (
-      let n = Array.length jeu in if (fst coord) < 0 || (fst coord) > n-1 || (snd coord) < 0 || (snd coord) > n-1 then false (* si la case actuelle est hors des limites alors elle n'est pas disponible *)
-      else
-        jeu.(fst coord).(snd coord) = None &&  (*La case est vide*)
-        (
-          (
-            not ( (*Vérifie si placer un pion ici le tuerait*)
-              let liste = [coord] in 
-              (
-                let g = (isDead jeu ((fst coord),(snd coord)-1) p1 liste) 
-                and d = (isDead jeu ((fst coord),(snd coord)+1) p1 liste) 
-                and h = (isDead jeu ((fst coord)-1,(snd coord)) p1 liste) 
-                and b = (isDead jeu ((fst coord)+1,(snd coord)) p1 liste) 
-                in ((snd b) && (snd h) && (snd d) && (snd g)) (*Et vérifier si on peut manger et cas où c'est hors limite*)
-              )
-            )
-          ) || (
-            let liste = [coord] in (*Vérifie si placer un pion ici tuerait un pion adverse*)
-            (
-              let g = (isDead jeu ((fst coord),(snd coord)-1) p2 liste) 
-              and d = (isDead jeu ((fst coord),(snd coord)+1) p2 liste) 
-              and h = (isDead jeu ((fst coord)-1,(snd coord)) p2 liste) 
-              and b = (isDead jeu ((fst coord)+1,(snd coord)) p2 liste) 
-              in ((snd b) || (snd h) || (snd d) || (snd g))
-            )
-          )
-        )
-    )
+  (*askAction gamestate demande l'action du joueur et déroule un tour avec la fonction act en fonction du choix du joueur*)
+  let askAction gamestate =
+    let (_,board,_,_) = gamestate in
+    print_endline "Que voulez vous faire : Placer (Ex:A1) , Pass (Passer son tour) , Resign (Abandonner) :";
+    match read_line() with 
+        |"Pass" -> act Pass gamestate
+        |"Resign" -> act Resign gamestate
+        |s -> try act (Place(Input_receiver.tuple_of_coordinates s (Array.length board))) gamestate with |_ -> Outcome.Error(Error.WrongInput) (*Vérifie si ce sont des coordonnées et sinon renvoie une outcome Error*)
 
 end
