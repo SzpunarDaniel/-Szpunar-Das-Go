@@ -155,3 +155,37 @@ Lorsque cette phase est terminée (donc on a rentré 'Ok') les points sont calcu
 ----------------------------------------------------------------------------------------"
 
 end
+
+(* Tests *)
+let board = Array.make_matrix 3 3 None
+let gamestate = (board, board, { Player.c = Player.B; score = 0. }, { Player.c = Player.W; score = 7.5 })
+
+(*view*)
+let%test "view" = 
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(1).(0) <- Some p1.c;
+  board.(2).(0) <- Some p2.c;
+  board.(0).(1) <- Some p2.c;
+  board.(1).(1) <- Some p2.c;
+  let v = Array.make_matrix 3 3 "+" in
+  v.(0) <- Array.of_list ["X";"●";"+"];
+  v.(1) <- Array.of_list ["○";"●";"+"];
+  v.(2) <- Array.of_list ["●";"+";"+"];
+  View.view gamestatecopy = (v,p1.c)
+
+(*viewDeadStones*)
+let%test "viewdeadStones" = 
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (oldboard,board,p1,p2) = gamestatecopy in
+  oldboard.(1).(0) <- Some p1.c;
+  oldboard.(0).(1) <- Some p2.c;
+  board.(2).(0) <- Some p2.c;
+  oldboard.(2).(0) <- Some p2.c;
+  board.(1).(1) <- Some p1.c;
+  oldboard.(1).(1) <- Some p1.c;
+  let v = Array.make_matrix 3 3 "+" in
+  v.(0) <- Array.of_list ["+";"◉";"+"];
+  v.(1) <- Array.of_list ["◎";"○";"+"];
+  v.(2) <- Array.of_list ["●";"+";"+"];
+  View.viewDeadStones (oldboard,oldboard,p1,p2) (board,board,p1,p2) = (v,p1.c)

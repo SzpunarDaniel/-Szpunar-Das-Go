@@ -7,7 +7,7 @@ struct
   let tuple_of_coordinates s max =
     if String.length s = 2 || String.length s = 3 then (*Vérifie que l'entrée a bien la taille d'une coordonnée*)
       let value_of_letter = (Char.code s.[0]) - 65 in (*On convertit la lettre en entier*)
-        if value_of_letter < 0 || value_of_letter > max-1 then raise (Failure "Mauvaises coordonnées (pas dans le goban)")
+        if value_of_letter < 0 || value_of_letter > max-1 then raise (Failure "Mauvaise entrée de ligne")
         else 
           let x =
             try 
@@ -15,9 +15,9 @@ struct
             with
             |_ -> raise (Failure "Erreur d'entrée, erreur de conversion de l'entier")
               in
-                if x < 0 || x > max then raise (Failure "Mauvaises coordonnées (pas dans le goban)")
+                if x < 0 || x > max then raise (Failure "Mauvaises entrée de colonne")
                 else (x,value_of_letter)
-    else raise (Failure "Mauvaise entrée, mauvaise taille")
+    else raise (Failure "Mauvaise entrée de coordonnées")
 
   (* askBoardSize demande à l'utilisateur une taille convenable du goban *)
   let rec askBoardSize () = 
@@ -47,3 +47,13 @@ struct
         |Failure a -> print_endline a;askDeadStones max
         |_ -> print_endline "Erreur d'entrée";askDeadStones max
 end
+
+(* Tests *)
+
+let%test "test tuple_of_coordinates" =
+  (Input_receiver.tuple_of_coordinates "A1" 1) = (0,0) &&
+  (Input_receiver.tuple_of_coordinates "A2" 1) = (1,0) &&
+  (Input_receiver.tuple_of_coordinates "D1" 4) = (0,3) &&
+  (Input_receiver.tuple_of_coordinates "Z26" 26) = (25,25) &&
+  (try (Input_receiver.tuple_of_coordinates "Z50" 10) with |Failure _ -> (8,9))=(8,9) &&
+  (try (Input_receiver.tuple_of_coordinates "eorugneirg" 10) with |Failure _ -> (8,9))=(8,9)
