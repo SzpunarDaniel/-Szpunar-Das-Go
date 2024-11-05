@@ -18,7 +18,7 @@ struct
     |[] -> []
     |h::d -> h::(simplify (List.filter (fun a -> a<>h) d)) (*Appelle simplifie avec la liste destituée des doublons du premier élément*)
 
-  (* matrixDeepCopy matrix renvoie une copie profonde d'une matrice *)
+  (* matrixDeepCopy matrix renvoie une copie profonde d'une matrice carrée*)
   let matrixDeepCopy (matrix : 'a Array.t Array.t) =
     let n = Array.length matrix in
       Array.init n (fun x -> Array.init n (fun y -> matrix.(x).(y)))
@@ -110,7 +110,11 @@ struct
               and d = (isDead jeu ((fst coord),(snd coord)+1) p2 liste) 
               and h = (isDead jeu ((fst coord)-1,(snd coord)) p2 liste) 
               and b = (isDead jeu ((fst coord)+1,(snd coord)) p2 liste) 
-              in ((snd b) || (snd h) || (snd d) || (snd g))
+              in (*Les intersections hors goban renvoie true dans isDead alors on vérifie les bords*)
+              (((snd b) && (List.length (fst b) <>0)) || (*On mange l'intersection du bas et c'est une pierre ennemie*)
+              ((snd h) && (List.length (fst h) <>0)) || (*On mange l'intersection du haut et c'est une pierre ennemie*)
+              ((snd d) && (List.length (fst d) <>0)) || (*On mange l'intersection de droite et c'est une pierre ennemie*)
+              ((snd g) && (List.length (fst g) <>0))) (*On mange l'intersection de gauche set c'est une pierre ennemie*)
             )
           )
         )
@@ -161,3 +165,80 @@ struct
       oldBoard <> (updateBoard (deepCopyGamestate gamestate) (x,y)) (*Le nouveau board ne vaut pas celui d'avant*)
 
 end
+
+(* Tests *)
+
+let board = Array.make_matrix 9 9 None
+let gamestate = (board, board, { Player.c = Player.B; score = 0. }, { Player.c = Player.W; score = 7.5 })
+
+(*simplify*)
+let%test "simplify" =
+  let ex = [0;0;1;0;2;4;1;0] in
+  State.simplify ex = [0;1;2;4]
+
+(*matrixDeepCopy*)
+let%test "matrixDeepCopy" =
+  let ex = Array.make_matrix 2 2 None in 
+  let copy = State.matrixDeepCopy ex in 
+  (ex != copy) && (ex = copy)
+
+(*isDead*)
+let%test "isDead" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(0).(0) <- Some p2.c;
+  board.(1).(0) <- Some p2.c;
+  board.(2).(0) <- Some p1.c;
+  board.(0).(1) <- Some p1.c;
+  board.(1).(1) <- Some p1.c;
+  (State.isDead board (0,0) p2 [] = ([(0,0);(1,0)],true)) && (*Cas où on mange*)
+  (State.isDead board (0,1) p1 [] = ([(0,1)],false)) && (*Cas où on mange pas*)
+  (State.isDead board (5,5) p1 [] = ([],false)) && (*Cas où on regarde une intersection vide*)
+  (State.isDead board (-1,0) p1 [] = ([],true)) (*Cas où on regarde une intersection hors limite*)
+
+(*isAvailable*)
+let%test "isAvailable" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(0).(7) <- Some p2.c;
+  board.(1).(8) <- Some p2.c;
+  board.(8).(1) <- Some p2.c;
+  board.(7).(0) <- Some p2.c;
+  board.(0).(6) <- Some p1.c;
+  board.(1).(7) <- Some p1.c;
+  board.(1).(0) <- Some p1.c;
+  board.(0).(1) <- Some p1.c;
+  (State.isAvailable gamestatecopy (1,0) = false) && (*Placer sur une intersection déjà prise*)
+  (State.isAvailable gamestatecopy (0,0) = true) && (*Placer dans sa propre zone*)
+  (State.isAvailable gamestatecopy (8,0) = false) && (*Placer dans une zone ennemie*)
+  (State.isAvailable gamestatecopy (0,8) = true) && (*Placer dans une zone ennemie mais permet de manger*)
+  (State.isAvailable gamestatecopy (5,5) = true) && (*Placer dans une intersection libre*)
+  (State.isAvailable gamestatecopy (-1,-1) = false) (*Placer hors goban*)
+ 
+(*killInBoard*)
+let%test "killInBoard" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(0).(0) <- Some p2.c;
+  board.(1).(0) <- Some p1.c;
+  let board2 =State.killInBoard board [(0,0);(1,0)] in
+  (board2.(0).(0) = None) &&
+  (board2.(1).(0) = None)
+
+(*updateBoard*)
+let%test "updateBoard" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(0).(0) <- Some p2.c;
+  board.(1).(0) <- Some p1.c;
+  let board2 = State.updateBoard gamestatecopy (0,1) in
+  (board2.(0).(0) = None) && (*A mangé la pierre du joueur 2*)
+  (board2.(0).(1) = Some p1.c) (*A placé la pierre du joueur 1*)
+
+(*koRule*)
+let%test "koRule" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (oldboard,_,p1,_) = gamestatecopy in
+  oldboard.(0).(0) <- Some p1.c;
+  (State.koRule gamestatecopy (0,0) = false) && (*Remplacer la pierre par la même donc le goban n'a pas changé*)
+  (State.koRule gamestatecopy (0,1) = true) (*Place une pierre dans une intersection libre donc le goban change*)

@@ -140,3 +140,79 @@ struct
             print_endline a;
             deadStones gamestate gamestatecopy
 end 
+
+(* Tests *)
+
+let board = Array.make_matrix 9 9 None
+let gamestate = (board, board, { Player.c = Player.B; score = 0. }, { Player.c = Player.W; score = 7.5 })
+
+(*auxCountAreas*)
+let%test "auxCountAreas" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(2).(0) <- Some p1.c;
+  board.(0).(1) <- Some p1.c;
+  board.(1).(1) <- Some p1.c;
+  (Endgame.auxCountAreas board (0,0) p1 [] = ([(0,0);(1,0)],true)) && (*La zone est au joueur 1*)
+  (Endgame.auxCountAreas board (0,0) p2 [] = ([(0,0)],false)) && (*La zone n'appartient pas au joueur 2*)
+  (Endgame.auxCountAreas board (2,0) p1 [] = ([],true)) && (*On regarde une pierre*)
+  (Endgame.auxCountAreas board (-1,0) p2 [] = ([],true)) (*On regarde hors du goban*)
+
+(*countAreas*)
+let%test "countAreas" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(2).(0) <- Some p1.c;
+  board.(0).(1) <- Some p1.c;
+  board.(1).(1) <- Some p1.c;
+  board.(0).(0) <- Some p2.c;
+  (Endgame.countAreas board p1 = 76.) && (*Nombre d'intersections possédées par le joueur 1*)
+  (Endgame.countAreas board p2 = 0.) (*Nombre d'intersections possédées par le joueur 2*)
+
+(*updateScorePlayer*)
+let%test "updateScorePlayer" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (_,board,p1,p2) = gamestatecopy in
+  board.(2).(0) <- Some p1.c;
+  board.(0).(1) <- Some p1.c;
+  board.(1).(1) <- Some p1.c;
+  board.(0).(0) <- Some p2.c;
+  ((Endgame.updateScorePlayer board p1).score = 79.) && (*Score du joueur 1*)
+  ((Endgame.updateScorePlayer board p2).score = 8.5) (*Score du joueur 2*)
+
+(*updateScore*)
+let%test "updateScore" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (oldboard,board,p1,p2) = gamestatecopy in
+  board.(2).(0) <- Some p1.c;
+  board.(0).(1) <- Some p1.c;
+  board.(1).(1) <- Some p1.c;
+  board.(0).(0) <- Some p2.c;
+  (Endgame.updateScore gamestatecopy = (oldboard,board,{Player.c = Player.B;score=79.},{Player.c = Player.W;score=8.5}))
+
+(*winner*)
+let%test "winner" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (oldboard,board,_,_) = gamestatecopy in (*L'égalité n'est pas possible dû au demi point du deuxième joueur*)
+  (Endgame.winner (oldboard,board,{Player.c = Player.B;score=79.},{Player.c = Player.W;score=90.5}) = {Player.c = Player.W;score=90.5}) && (*Le joueur 2 a gagné*)
+  (Endgame.winner (oldboard,board,{Player.c = Player.B;score=90.5},{Player.c = Player.W;score=79.}) = {Player.c = Player.B;score=90.5}) (*Le joueur 1 a gagné*)
+
+(*auxDeadStones*)
+let%test "auxDeadStones" =
+  let gamestatecopy = State.deepCopyGamestate gamestate in 
+  let (oldboard,board,p1,p2) = gamestatecopy in
+  oldboard.(0).(0) <- Some p2.c;
+  board.(0).(0) <- Some p2.c;
+  oldboard.(1).(1) <- Some p2.c;
+  oldboard.(2).(2) <- Some p1.c;
+  board.(2).(2) <- Some p1.c;
+  oldboard.(3).(3) <- Some p1.c;
+  Endgame.auxDeadStones (oldboard,oldboard,p1,p2) board (0,0); (*Considère la pierre blanche en A1 comme morte*)
+  Endgame.auxDeadStones (oldboard,oldboard,p1,p2) board (1,1); (*Reconsidère la pierre blanche en B2 comme finalement vivante*)
+  Endgame.auxDeadStones (oldboard,oldboard,p1,p2) board (2,2); (*Considère la pierre noire en C3 comme morte*)
+  Endgame.auxDeadStones (oldboard,oldboard,p1,p2) board (3,3); (*Reconsidère la pierre noire en D4 comme finalement vivante*)
+  (board.(0).(0) = None) && (*Pierre blanche passée de vivante à morte*)
+  (board.(1).(1) = Some p2.c) && (*Pierre blanche passée de morte à vivante*)
+  (board.(2).(2) = None) && (*Pierre noire passée de vivante à morte*)
+  (board.(3).(3) = Some p1.c) && (*Pierre noire passée de morte à vivante*)
+  (try (Endgame.auxDeadStones (oldboard,oldboard,p1,p2) board (5,5))=() with |_ -> true) (*Erreur dans le cas où on sélectionne une intersection vide*)

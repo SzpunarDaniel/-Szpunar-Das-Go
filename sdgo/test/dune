@@ -1,2 +1,10 @@
-(test
- (name sdgo))
+(tests
+ (names 
+   testSimplify
+   testMatrixDeepCopy
+ )
+ (libraries
+  sdgo
+  qcheck
+ ) 
+)
