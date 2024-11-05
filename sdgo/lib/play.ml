@@ -3,6 +3,7 @@ open Outcome
 open Endgame
 open Error
 open Input_receiver
+open Player
 
 module Play = struct
   type t = Place of (int*int) | Pass | Resign
@@ -29,3 +30,59 @@ module Play = struct
         |s -> try act (Place(Input_receiver.tuple_of_coordinates s (Array.length board))) gamestate with |_ -> Outcome.Error(Error.WrongInput) (*Vérifie si ce sont des coordonnées et sinon renvoie une outcome Error*)
 
 end
+
+(* Tests *)
+
+(*act : cas sur un goban vide*)
+let%test "act : jouer sur un goban vide" =
+  let emptyboard = Array.make_matrix 9 9 None in
+  let gamestate = ([||], emptyboard, {Player.c = Player.B; score = 0.}, {Player.c = Player.W; score = 0.}) in
+  let nextstate = Play.act (Play.Place(0,0)) gamestate in
+  match nextstate with
+  |Next (_, board, _, _) -> board.(0).(0) = Some Player.B
+  |_ -> false
+
+(*act : cas hors du goban*)
+let%test "act : jouer sur une position hors goban" =
+  let emptyboard = Array.make_matrix 9 9 None in
+  let gamestate = ([||], emptyboard, {Player.c = Player.B; score = 0.}, {Player.c = Player.W; score = 0.}) in
+  let nextstate = Play.act (Play.Place(-1,-1)) gamestate in
+  match nextstate with
+  |Error e -> 
+    (match e with 
+    |Error.OutOfBounds -> true 
+    |_ -> false)
+  |_ -> false
+
+
+(*act : cas sur une position prise*)
+let%test "act : jouer sur une position prise" =
+  let board = Array.make_matrix 9 9 None in
+  board.(0).(0) <- Some Player.W;  (* Une pierre blanche en A1 *)
+  let gamestate = ([||], board, {Player.c = Player.B; score = 0.}, {Player.c = Player.W; score = 0.}) in
+  let nextstate = Play.act (Play.Place(0,0)) gamestate in
+  match nextstate with
+  |Error e -> 
+    (match e with 
+    |Error.IllegalMove -> true 
+    |_ -> false)
+  |_ -> false
+
+(*act : cas où on passe son tour*)
+let%test "act : passer son tour" =
+  let emptyboard = Array.make_matrix 9 9 None in
+  let gamestate = ([||], emptyboard, {Player.c = Player.B; score = 0.}, {Player.c = Player.W; score = 0.}) in
+  let nextstate = Play.act (Play.Pass) gamestate in
+  match nextstate with
+  |Next (_, _, p, _) -> p.Player.c = Player.W
+  |_ -> false
+
+
+(*act : cas où on abandonne*)
+let%test "act : abandonner" =
+  let emptyboard = Array.make_matrix 9 9 None in
+  let gamestate = ([||], emptyboard, {Player.c = Player.B; score = 0.}, {Player.c = Player.W; score = 0.}) in
+  let nextstate = Play.act (Play.Resign) gamestate in
+  match nextstate with
+  |Endgame p -> p = {Player.c = Player.W; score = 0.}
+  |_ -> false
