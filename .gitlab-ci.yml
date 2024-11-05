@@ -1,18 +1,9 @@
 image: ocaml/opam:ubuntu-20.04-ocaml-4.13
 
 stages:          # List of stages for jobs, and their order of execution
-  - init
   - build
   - test
 
-
-init-job:
-  stage : init
-  script : 
-    - opam init -a --disable-sandboxing
-    - eval $(opam env)
-    - opam install dune
-    - echo "successful initialisation"
 
 build-job:    
   stage: build
@@ -31,4 +22,6 @@ test-job:   # This job runs in the test stage.
     - cd sdgo
     - echo "Running all dune test ..."
     - dune test
+    - dune build
+    - find test -name "*.ml" | xargs -I files sh -c 'file_no_ext=$(basename files .ml); dune exec "test/${file_no_ext}.exe"'
     - echo "tests passed"

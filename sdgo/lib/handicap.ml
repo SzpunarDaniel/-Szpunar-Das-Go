@@ -11,8 +11,13 @@ struct
     try 
       let (oldboard,board,p1,p2) = gamestate in (*Prend les valeurs de gamestate*)
         let coord = Input_receiver.askCoordinates (Array.length board) in 
-          (*Place la pierre sur le goban et affiche le nouveau goban puis rappelle la fonction si il y a encore de l'handicap*)
-          let b = State.updateBoard gamestate coord in View.display(View.view gamestate);if n = 1 then (State.matrixDeepCopy oldboard, b, p2, p1) else placeHandicaps (State.matrixDeepCopy b, b, p1, p2) (n-1)
+          if board.(fst coord).(snd coord) = None then
+            (*Place la pierre sur le goban et affiche le nouveau goban puis rappelle la fonction si il y a encore de l'handicap*)
+            let b = State.updateBoard gamestate coord in 
+              View.display(View.view gamestate);
+              if n = 1 then (State.matrixDeepCopy oldboard, b, p2, p1) 
+              else placeHandicaps (State.matrixDeepCopy b, b, p1, p2) (n-1)
+          else (print_endline "La case est déjà occupée, veuillez choisir une autre case : "; placeHandicaps gamestate n)
     with
     |Failure a -> print_endline a; placeHandicaps gamestate n
     |_ -> print_string "Erreur, veuillez entrer de nouveau vos coordonnées.\n"; placeHandicaps gamestate n
