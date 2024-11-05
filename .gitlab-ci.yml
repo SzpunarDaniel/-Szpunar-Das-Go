@@ -9,7 +9,7 @@ build-job:
   stage: build
   script:
     - eval $(opam env)
-    - opam install dune
+    - opam install dune ppx_inline_test qcheck
     - cd sdgo
     - dune build
     - echo "successful compilation"
@@ -18,7 +18,7 @@ test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
     - eval $(opam env)
-    - opam install dune
+    - opam install dune ppx_inline_test qcheck
     - cd sdgo
     - echo "Running all dune test ..."
     - dune test
