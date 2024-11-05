@@ -13,12 +13,6 @@ Dans ce cas-ci, le komi du joueur blanc passe de 7.5 a 0.5 (0.5 uniquement pour 
 Le comptage de points se fait à la fin de la partie, on compte d'abord tous les points de territoires, puis on compte le nombre de pierres posées sur le goban.
 Les points de territoires sont toutes les intersections dans le territoire d'un joueur.
 
-exemple : 
-○ + ● + 
-+ + ● + 
-+ + ● +
-+ + ● +
-
 Ici le joueur blanc a 8 points (sans compter le komi, mais uniquement en décompte de points) (4 pierres et 4 intersections dans son territoire)
 et le joueur noir en a 1 (juste la pierre posée, il n'a pas de territoire dans lequel il n'y a aucune pierre blanche)
 La zone a gauche de la ligne blanche n'est pas considéré comme un territoire du joueur blanc car il y a une pierre noire.
@@ -27,13 +21,15 @@ La zone a gauche de la ligne blanche n'est pas considéré comme un territoire d
 Le joueur noir commence (toujours).
 On propose aux joueurs de donner un handicap au joueur blanc (donc le joueur noir peut poser plusieurs pierres d'affilée en premier tour) (Entrez 'Oui' ou 'Non')
 Si oui, alors le joueur noir peut choisir combien de pierres il veut placer.
+
 (Pour un goban de :
 9x9 : entre 2 et 4,
 13x13 : entre 2 et 5,
 19x19 : entre 2 et 9)
+
 Sinon la partie commence.
 
-# Le cours de la partie # :
+## Le cours de la partie :
 Les joueurs posent une pierre sur le jeu l'un après l'autre. Le but est de recouvrir le plus de territoire. 
 Les actions possibles à chaque tour sont : 
   -poser une pierre en indiquant les coordonnées (ex:'A1') 
@@ -42,35 +38,10 @@ Les actions possibles à chaque tour sont :
 Pour avoir le plus grand territoire il faudra poser ses pierres et faire en sorte de manger les pierres adverses,
 pour cela il suffit d'entourer entièrement des ensembles de pierres adverses.
 
-exemple :
-+ ○ +      + ○ +
-○ ● ○  ->  ○ + ○
-+ ○ +      + ○ +
-Ici le joueur noir mange la pierre blanche, et s'approprie la zone.
-Attention, le joueur noir ne peut poser manger l'intérieur que s'il est rempli, s'il existe une case vide le joueur ne pourra pas manger.
-
-exemple :
-+ ○ ○ + Ici la pierre blanche n'est pas mangée
-○ ● + ○
-+ ○ ○ +
-
 Un joueur peut placer une pierre à une intersection si :
   -la case est libre
   -poser la pierre ne la tue pas (on ne peut pas poser une pierre qui va se suicider)
   -la poser ne remet pas le jeu à l'état précédent (règle du ko)
-
-+ ○ +    Dans ce cas-ci le joueur blanc ne peut pas poser 
-○ + ○    au centre car cela tuerait la pierre immédiatement.
-+ ○ +
-
-+ ○ ● +    Dans ce cas-ci le joueur blanc peut poser au centre du cercle noir car il mangera une
-○ + ○ ●    des pierres noires, et donc cela ne tuerait pas la pierre blanche.
-+ ○ ● +
-
-Cela donnerait :
-+ ○ ● +    Mais ici, le joueur noir ne peut pas directement jouer au centre du cercle blanc,
-○ ● + ●    car cela remettrait le jeu à l'état précédent.
-+ ○ ● +    Il faut donc attendre un tour pour pouvoir manger cette pierre blanche.
 
 
 ## Fin de jeu :
@@ -88,6 +59,8 @@ C'est pourquoi le jeu propose après la partie de :
 
 Lorsque cette phase est terminée (donc on a rentré 'Ok') les points sont calculés, et le joueur ayant le plus de points gagne 
 (l'égalité est impossible puisque les joueurs blanc ont toujours minimum 0.5 points grâce au komi, alors que le joueur noir a un score entier)
+
+Pour voir des exemples de chaque cas du jeu : https://jeudego.org/_php/regleGo_intro.php
 
 ## Installation
 - **Prérequis** : Pour lancer ce projet, il sera nécessaire que vous ayez sur votre machine d'installer : 
