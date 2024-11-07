@@ -6,3 +6,6 @@ Manque de commentaires pour la comrpéhénsion du code dans le projet world-cham
 
 https://moule.informatique.univ-paris-diderot.fr/chetouan/cribbagepf/-/issues/22
 Manque de fichiers .mli dans le projet cribbagepf
+
+https://moule.informatique.univ-paris-diderot.fr/mansoury/blokusppf-2024/-/issues/16
+Problème de jouabilité lorsqu'on lance le projet blokusppf-2024 (mais il se lance)
