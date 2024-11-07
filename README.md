@@ -80,5 +80,5 @@ Pour voir des exemples de chaque cas du jeu : https://jeudego.org/_php/regleGo_i
 - **Lancer le projet** :  Une fois que vous avez importé le projet vous pourrez le lancer sur votre terminal grâce aux commandes :
     ```bash
   dune build
-  dune exec bin/main.exe
+  dune exec sdgo
   ```
