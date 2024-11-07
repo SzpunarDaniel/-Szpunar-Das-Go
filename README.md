@@ -69,7 +69,7 @@ Pour voir des exemples de chaque cas du jeu : https://jeudego.org/_php/regleGo_i
     - Dune
 - **Cloner le dépôt** :  Si vous avez Git installé sur votre machine, vous pouvez cloner le dépôt en utilisant la commande suivante dans votre terminal :
   ```bash
-  git clone https://moule.informatique.univ-paris-diderot.fr/dufosse/projet-shogi.git
+  git clone https://moule.informatique.univ-paris-diderot.fr/dass/szpunar-das-go.git
   cd szpunar-das-go/sdgo
   ```
 - **Installer les modules de tests** :
