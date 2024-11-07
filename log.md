@@ -1,2 +1,5 @@
 https://moule.informatique.univ-paris-diderot.fr/cisses/abalone/-/issues/20
 Manque de tests dans le projet abalone
+
+https://moule.informatique.univ-paris-diderot.fr/vidaln/world-championship-russian-roulette/-/issues/29
+Manque de commentaires pour la comrpéhénsion du code dans le projet world-championship-russian-roulette
