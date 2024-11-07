@@ -63,7 +63,7 @@ Lorsque cette phase est terminée (donc on a rentré 'Ok') les points sont calcu
 Pour voir des exemples de chaque cas du jeu : https://jeudego.org/_php/regleGo_intro.php
 
 ## Installation
-- **Prérequis** : Pour lancer ce projet, il sera nécessaire que vous ayez sur votre machine d'installer : 
+- **Prérequis** : Pour lancer ce projet, il sera nécessaire que vous ayez installé sur votre machine : 
     - OCaml (version 4.12 ou supérieure)
     - OPAM
     - Dune
@@ -72,12 +72,12 @@ Pour voir des exemples de chaque cas du jeu : https://jeudego.org/_php/regleGo_i
   git clone https://moule.informatique.univ-paris-diderot.fr/dufosse/projet-shogi.git
   cd szpunar-das-go/sdgo
   ```
-- **Installer les dépendance nécessaire** : Cette commande vous permettra d'installer sur votre machine les dépendance nécessaire à notre projet :
+- **Installer les modules de tests** :
     ```bash
-  opam install . --deps-only
+  opam install ppx_inline_test qcheck
   ```
 
-- **Lancer le projet** :  Une fois que vous avez imorté le projet vous pourrez le lancer sur votre terminal grâce aux commandes :
+- **Lancer le projet** :  Une fois que vous avez importé le projet vous pourrez le lancer sur votre terminal grâce aux commandes :
     ```bash
   dune build
   dune exec bin/main.exe
