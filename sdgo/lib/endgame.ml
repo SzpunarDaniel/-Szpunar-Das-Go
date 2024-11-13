@@ -8,7 +8,10 @@ module Endgame =
 struct
 
   (*auxCountAreas board coord player liste vérifie si une zone du goban 'board' appartient au joueur 'player' à partir de coordonnées 'coord' et 
-  renvoie la liste des élément parcourus 'liste' (Donc la liste de la zone conquise) et un booléen vérifiant si la zone a été conquise*)
+  renvoie la liste des élément parcourus 'liste' (Donc la liste de la zone conquise) et un booléen vérifiant si la zone a été conquise
+  Vérifie pour une coordonnée si elle est ennemie dans quel cas la zone n'est pas conquise , si l'emplacement est une pierre alliée 
+  dans quel cas on ne cherche pas plus loin (on la considère comme une délimitation) ou alors regarde les intersections autour des
+  coordonnées et ne rappelle la fonction que si les intersections parcourues précédentes ne renvoient pas false (donc qu'on est encore en trani de chercher une zone valide) et que la prochaine coordonnées n'a pas encore été visitée*)
   let rec auxCountAreas (board : State.game_board) (coord : int * int) (player : Player.t) (liste : (int*int) List.t): (((int*int) List.t)*bool) = 
     (
       (*Intersection déjà parcourue ou hors zone de jeu alors considérée comme pierre du pierre du joueur*)
