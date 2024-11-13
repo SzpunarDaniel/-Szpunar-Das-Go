@@ -28,7 +28,10 @@ struct
     let (oldBoard,board,p1,p2) = gamestate in (matrixDeepCopy oldBoard, matrixDeepCopy board, Player.deepCopy p1, Player.deepCopy p2)
 
   (*Verifie si une zone est mangée à partir d'une intersection pour un joueur player et renvoie la liste des pierres 
-  du joueur eventuellement mangées et un booleen vérifiant si la zone a été mangée ou non*)
+  du joueur eventuellement mangées et un booleen vérifiant si la zone a été mangée ou non
+  Vérifie si l'intersection de gauche est tueuse (donc si c'est une pierre mangée ou une pierre dangereuse) puis regarde toutes
+  les autres selon si toutes les autres pierres autour sont considérées comme dangereuses ou si elles ont déjà été visitées ou non
+  afin d'éviter des appels inutiles et donc un alourdissement du programme*)
   let rec isDead (board : game_board) (coord : int * int) (player : Player.t) (liste : (int*int) List.t): (((int*int) List.t)*bool) = 
     (
       (*intersection déjà parcourue ou hors zone de jeu alors elle est considérée comme dangereuse*)
