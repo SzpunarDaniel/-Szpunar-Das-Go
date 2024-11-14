@@ -6,3 +6,6 @@ Manque de fichiers .mli dans le projet cribbagepf
 
 https://moule.informatique.univ-paris-diderot.fr/mansoury/blokusppf-2024/-/issues/16
 Problème de jouabilité lorsqu'on lance le projet blokusppf-2024 (mais il se lance)
+
+https://moule.informatique.univ-paris-diderot.fr/aitalibr/carcassone/-/issues/19
+Le jeu crash lorsqu'on propose une rotation avec une trop grande valeur
