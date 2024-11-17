@@ -128,7 +128,7 @@ struct
   (*deadStones gamestate gamestatecopy permet de faire la phase des pierres mortes , donc soit choisir quelles pierres sont mortes 
   , soit finir la partie , soit reprendre la partie là où elle s'est finie si il n'y a pas eu d'accord entre joueurs*)
   let rec deadStones gamestate gamestatecopy : Outcome.t = 
-    View.display(View.viewDeadStones gamestatecopy gamestate); (*Affiche le goban à chaque fois pour plus de compréhension*)
+    View.clear();View.display(View.viewDeadStones gamestatecopy gamestate); (*Affiche le goban à chaque fois pour plus de compréhension*)
     let (_,board,_,_) = gamestate in 
       let coord = (Input_receiver.askDeadStones (Array.length board)) in (*Demande l'action du joueur*)
         match coord with
@@ -140,7 +140,7 @@ struct
             deadStones gamestate gamestatecopy (*On redemande au joueur une action*)
           with 
           |Failure a -> 
-            print_endline a;
+            View.clear();print_endline a;View.display(View.view gamestate);
             deadStones gamestate gamestatecopy
 end 
 
