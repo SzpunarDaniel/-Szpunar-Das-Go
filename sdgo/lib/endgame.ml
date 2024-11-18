@@ -7,11 +7,16 @@ open View
 module Endgame =
 struct
 
-  (*auxCountAreas board coord player liste vérifie si une zone du goban 'board' appartient au joueur 'player' à partir de coordonnées 'coord' et 
+  (** auxCountAreas board coord player liste vérifie si une zone du goban 'board' appartient au joueur 'player' à partir de coordonnées 'coord' et 
   renvoie la liste des élément parcourus 'liste' (Donc la liste de la zone conquise) et un booléen vérifiant si la zone a été conquise
   Vérifie pour une coordonnée si elle est ennemie dans quel cas la zone n'est pas conquise , si l'emplacement est une pierre alliée 
   dans quel cas on ne cherche pas plus loin (on la considère comme une délimitation) ou alors regarde les intersections autour des
-  coordonnées et ne rappelle la fonction que si les intersections parcourues précédentes ne renvoient pas false (donc qu'on est encore en trani de chercher une zone valide) et que la prochaine coordonnées n'a pas encore été visitée*)
+  coordonnées et ne rappelle la fonction que si les intersections parcourues précédentes ne renvoient pas false (donc qu'on est encore en trani de chercher une zone valide) et que la prochaine coordonnées n'a pas encore été visitée
+  @param board : game_board : état du jeu
+  @param coord : int*int : coordonnées de l'intersection à vérifier
+  @param player : Player.t : joueur actuel
+  @param liste : (int*int) List.t : liste des intersections parcourues
+  @return ((int*int) List.t)*bool : liste des intersections parcourues et un booléen vérifiant si la zone a été conquise *)
   let rec auxCountAreas (board : State.game_board) (coord : int * int) (player : Player.t) (liste : (int*int) List.t): (((int*int) List.t)*bool) = 
     (
       (*Intersection déjà parcourue ou hors zone de jeu alors considérée comme pierre du pierre du joueur*)
@@ -66,7 +71,10 @@ struct
       )
     )
 
-  (*countAreas board player compte les intersections conquises par le joueur 'player' sur le goban 'board' et renvoie un float pour faciliter l'ajout des points*)
+  (**countAreas board player compte les intersections conquises par le joueur 'player' sur le goban 'board' et renvoie un float pour faciliter l'ajout des points
+  @param board : game_board : état du jeu
+  @param player : Player.t : joueur actuel
+  @return float : nombre d'intersections conquises par le joueur *)
   let countAreas (board : State.game_board) (player : Player.t) : float =
     let res = ref [] in (*Liste qui contient les intersections conquises*)
     let n = Array.length board in
@@ -91,8 +99,11 @@ struct
         float_of_int (List.length listeunique) (* renvoie un float représentant le nombre d'intersections conquises*)
       )
 
-   (* updateScorePlayer board player compte le nombre de pierres associées à player et le nombre d'intersections conquises par le joueur 'player'
-  puis renvoie le player avec son score mis a jour (c'est a dire son score additionné au nombre de pierres qu'il a pose et au nombre d'intersections conquises) *)
+   (** updateScorePlayer board player compte le nombre de pierres associées à player et le nombre d'intersections conquises par le joueur 'player'
+  puis renvoie le player avec son score mis a jour (c'est a dire son score additionné au nombre de pierres qu'il a pose et au nombre d'intersections conquises)
+  @param board : game_board : état du jeu
+  @param player : Player.t : joueur actuel
+  @return Player.t : joueur actuel avec son score mis a jour *)
   let updateScorePlayer (board : State.game_board) (player : Player.t) : Player.t =
     player.score <- 
       player.score +. (*Score actuel du joueur*)
@@ -105,18 +116,25 @@ struct
                           0. board;
     player 
 
-  (* updateScore calcule et modifie le score des joueurs *)
+  (**  updateScore calcule et modifie le score des joueurs
+  @param gamestate : game_state : état du jeu
+  @return game_state : état du jeu après mise à jour des scores *)
   let updateScore (gamestate : State.game_state) : State.game_state = 
     let (oldBoard,board,p1,p2) = gamestate in (oldBoard, board, updateScorePlayer board p1, updateScorePlayer board p2)
   
-  (*winner gamestate renvoie le joueur gagnant selon le score*)
+  (** winner gamestate renvoie le joueur gagnant selon le score
+  @param gamestate : game_state : état du jeu
+  @return Player.t : joueur gagnant *)
   let winner gamestate : Player.t =
     let (_,_,p1,p2) = updateScore gamestate in
     if p1.score > p2.score then p1
     else p2
 
-  (*auxDeadStones gamestatecopy actualboard (x,y) change le goban actuel 'actualboard' selon les informations entrées par le joueur '(x,y)' 
-  et le gamestate initial 'gamestatecopy' tout en vérifiant qu'on sélectionne une pierre existante*)
+  (** auxDeadStones gamestatecopy actualboard (x,y) change le goban actuel 'actualboard' selon les informations entrées par le joueur '(x,y)' 
+  et le gamestate initial 'gamestatecopy' tout en vérifiant qu'on sélectionne une pierre existante
+  @param gamestatecopy : game_state : état du jeu
+  @param actualboard : game_board : état du jeu
+  @param (x,y) : int*int : coordonnées de l'intersection à vérifier *)
   let auxDeadStones gamestatecopy actualboard (x,y) =
     let (_,originalboard,_,_) = gamestatecopy in
       if actualboard.(x).(y) <> None then (*Si une pierre est présente sur le goban actuel*)
@@ -125,8 +143,11 @@ struct
       |None -> raise (Failure "Il n'y a jamais eu de pierre ici \n") (*Si il n'y a pas eu de pierre ici initialement alors renvoie une erreur*)
       |Some _ -> actualboard.(x).(y) <- originalboard.(x).(y) (*Sinon remet la pierre qu'il y avait originellement*)
 
-  (*deadStones gamestate gamestatecopy permet de faire la phase des pierres mortes , donc soit choisir quelles pierres sont mortes 
-  , soit finir la partie , soit reprendre la partie là où elle s'est finie si il n'y a pas eu d'accord entre joueurs*)
+  (** deadStones gamestate gamestatecopy permet de faire la phase des pierres mortes , donc soit choisir quelles pierres sont mortes 
+  , soit finir la partie , soit reprendre la partie là où elle s'est finie si il n'y a pas eu d'accord entre joueurs
+  @param gamestate : game_state : état du jeu
+  @param gamestatecopy : game_state : état du jeu
+  @return Outcome.t : fin de partie ou prochain tour *)
   let rec deadStones gamestate gamestatecopy : Outcome.t = 
     View.clear();View.display(View.viewDeadStones gamestatecopy gamestate); (*Affiche le goban à chaque fois pour plus de compréhension*)
     let (_,board,_,_) = gamestate in 

@@ -29,7 +29,11 @@ struct
     done;
     (res,p1.c) (*Renvoie le game_view*)
   
-  (*viewDeadStones gamestatecopy gamestate renvoie un game_view avec les pierres sélectionnées comme mortes selon la couleur*)
+  (** viewDeadStones gamestatecopy gamestate renvoie un game_view avec les pierres sélectionnées comme mortes selon la couleur
+  @param gamestatecopy : game_state : état du jeu avant la sélection des pierres mortes
+  @param gamestate : game_state : état du jeu après la sélection des pierres mortes
+  @return game_view : l'affichage du goban avec les pierres mortes 
+  *)
   let viewDeadStones (gamestatecopy : State.game_state) (gamestate : State.game_state) : game_view = 
     let (_,originalboard,p1,_) = gamestatecopy and (_,actualboard,_,_) = gamestate in (*Extrait le goban de gamestate*)
     let n = (Array.length originalboard) in (*Prend la taille du goban*)
@@ -46,7 +50,9 @@ struct
     done;
     (res,p1.c)
 
-  (* display gameview affiche le contenu de gameview *)
+  (** display gameview affiche le contenu de gameview
+  @param gameview : game_view : l'affichage du goban
+  *)
   let display (gameview,player : game_view) : unit = 
     print_endline "----------------------------------------------------------------------------------------"; (*Séparation / Nouveau tour*)
     print_string "Tour du joueur ";

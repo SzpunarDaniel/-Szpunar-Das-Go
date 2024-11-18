@@ -8,7 +8,10 @@ open Player
 module Play = struct
   type t = Place of (int*int) | Pass | Resign
 
-    (* act play gamestate permet de jouer un tour et renvoie son dénouement Outcome*)
+    (** act play gamestate permet de jouer un tour et renvoie son dénouement Outcome
+    @param play : le coup à jouer
+    @param gamestate : l'état du jeu avant le coup
+    @return Outcome : le résultat du coup joué *)
   let act (play : t) (gamestate : State.game_state) : Outcome.t =
     let (oldBoard,board,p1,p2) = gamestate in 
       match play with 
@@ -20,7 +23,9 @@ module Play = struct
       |Place (x,y) -> if (State.isAvailable gamestate (x,y)) && (State.koRule gamestate (x,y)) then Outcome.Next (State.nextGameState gamestate (x,y)) (* Renvoie le nouvel etat de game_state suite a l'action du joueur actuel si c'est un placement correct *)
         else Outcome.Error (Error.wrongMove gamestate (x,y)) (* Renvoie la correcte erreur en fonction du placement de la pierre *)
 
-  (*askAction gamestate demande l'action du joueur et déroule un tour avec la fonction act en fonction du choix du joueur*)
+  (** askAction gamestate demande l'action du joueur et déroule un tour avec la fonction act en fonction du choix du joueur
+  @param gamestate : game_state : état du jeu
+  @return Outcome : le résultat du coup joué *)
   let askAction gamestate =
     let (_,board,_,_) = gamestate in
     print_endline "Que voulez vous faire : Placer (Ex:A1) , Pass (Passer son tour) , Resign (Abandonner) :";

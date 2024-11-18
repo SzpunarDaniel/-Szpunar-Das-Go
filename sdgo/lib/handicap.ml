@@ -5,7 +5,10 @@ open View
 module Handicap =
 struct
 
-  (* placeHandicaps gamestate n permet de placer n+1 pierres noires sur le goban en guise de handicap *)
+  (** placeHandicaps gamestate n permet de placer n+1 pierres noires sur le goban en guise de handicap
+  @param gamestate : game_state : état du jeu
+  @param n : int : nombre de pierres noires à placer
+  @return game_state : état du jeu après placement des pierres noires *)
   let rec placeHandicaps gamestate n : State.game_state = 
     print_string "Entrez une coordonnée : "; print_int n; print_string " : "; (* prints "n : " pour montrer la n-ième pierre à placer *)
     try 
@@ -22,7 +25,9 @@ struct
     |Failure a -> View.clear();print_endline a; View.display(View.view gamestate);placeHandicaps gamestate n
     |_ -> View.clear();print_string "Erreur, veuillez entrer de nouveau vos coordonnées.\n"; View.display(View.view gamestate);placeHandicaps gamestate n
 
-  (*auxHandicap gamestate sert à demander le nombre d'handicap et vérifier si la valeur est correcte selon la taille du goban*)
+  (** auxHandicap gamestate sert à demander le nombre d'handicap et vérifier si la valeur est correcte selon la taille du goban
+  @param gamestate : game_state : état du jeu
+  @return int : nombre de pierres noires à placer *)
   let rec auxHandicap (gamestate : State.game_state) : int =
     print_endline "Vous voulez un handicap de combien de pierres noires d'avance ? (2 à 4 pour un goban de taille 9 , 2 à 5 pour un goban de taille 13 et 2 à 9 pour un goban de taille 19) : ";
     let s = read_line() in
@@ -35,7 +40,9 @@ struct
         |13 -> if n>1 && n<6 then (n) else (View.clear();print_endline "Valeur incorrecte";View.display(View.view gamestate);auxHandicap gamestate)
         |_ -> if n>1 && n<10 then (n) else (View.clear();print_endline "Valeur incorrecte";View.display(View.view gamestate);auxHandicap gamestate)
 
-  (*handicap gamestate demande au joueur si il y a un handicap , agit en conséquence , met à jour les points et renvoie le nouveau gamestate *)
+  (** handicap gamestate demande au joueur si il y a un handicap , agit en conséquence , met à jour les points et renvoie le nouveau gamestate
+  @param gamestate : game_state : état du jeu
+  @return game_state : état du jeu après placement des handicaps *)
   let rec handicap (gamestate : State.game_state) =
     print_endline "Souhaitez vous donner un handicap au joueur blanc ? : (Oui ou Non)";
     match read_line() with
