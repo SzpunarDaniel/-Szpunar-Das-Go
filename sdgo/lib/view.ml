@@ -5,9 +5,14 @@ module View =
 struct
   type game_view = string array array * Player.color (*Un game_view est personnel au joueur car il affiche des choses différentes selon le joueur*)
 
-  (** view gamestate renvoie un game_view (une matrice de string) qui contient l'affichage du goban
-  @param gamestate : l'état du jeu
-  @return game_view : l'affichage du goban *)
+  (* clear() permet d'effacer l'affichage du terminal pour plus de visibilité *)
+  let clear () = 
+    match Sys.os_type with
+    | "Unix" -> ignore(Sys.command "clear")
+    | _ -> ignore(Sys.command "cls")  
+
+
+  (* view gamestate renvoie un game_view (une matrice de string) qui contient l'affichage du goban *)
   let view (gamestate : State.game_state) : game_view = 
     let (_,jeu,p1,_) = gamestate in (*Extrait le tableau de jeu de gamestate*)
     let n = (Array.length jeu) in (*Prend la taille du goban*)
